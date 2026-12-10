@@ -1,175 +1,61 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>For You ❤️</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#080713;
- color:white;font-family:Arial,sans-serif;
- height:100vh;display:flex;align-items:center;
- justify-content:center;
-}
-canvas{position:fixed;inset:0;width:100%;height:100%}
-.scene{position:relative;z-index:2;text-align:center;width:100%}
-.envelope{
- width:210px;height:145px;margin:auto;
- border:1px solid #d9b779;
- position:relative;display:flex;
- align-items:center;justify-content:center;
- box-shadow:0 0 25px #c99b5b55;
- background:#15101c;
-}
-.envelope:before{
- content:"";position:absolute;top:0;
- border-left:104px solid transparent;
- border-right:104px solid transparent;
- border-top:75px solid #493447;
-}
-.envelope span{
- z-index:2;font-size:17px;
- letter-spacing:2px;color:#fff;
-}
-button{
- margin-top:35px;padding:12px 35px;
- border:0;border-radius:30px;
- color:white;background:#c8794d;
- box-shadow:0 0 20px #e68c64;
- font-size:15px;cursor:pointer;
-}
-#flower{display:none}
-.name{
- font-family:cursive;font-size:42px;
- color:#ffb4d9;
- text-shadow:0 0 15px #ff4baf;
- margin-top:10px;
- animation:appear 3s ease forwards;
-}
-@keyframes appear{
- from{opacity:0;transform:scale(.5)}
- to{opacity:1;transform:scale(1)}
-}
-#hint{color:#d8b9ca;font-size:12px;margin-top:15px}
-</style>
-</head>
-<body>
-<canvas id="sky"></canvas>
-
-<div class="scene" id="start">
- <div class="envelope">
-  <span>FOR YOU</span>
- </div>
- <button onclick="openFlower()">OPEN ❤️</button>
- <div id="hint">A special surprise for you...</div>
-</div>
-
-<div class="scene" id="flower">
- <div class="name">Nigora</div>
-</div>
-
-<script>
-const canvas=document.getElementById("sky");
-const ctx=canvas.getContext("2d");
-let w,h,stars=[],particles=[];
-function resize(){
- w=canvas.width=innerWidth;
- h=canvas.height=innerHeight;
- stars=Array.from({length:150},()=>({
-  x:Math.random()*w,y:Math.random()*h,
-  r:Math.random()*1.5,
-  a:Math.random()
- }));
-}
-resize();
-window.addEventListener("resize",resize);
-
-function background(){
- ctx.clearRect(0,0,w,h);
- stars.forEach(s=>{
-  s.a+=.015;
-  ctx.fillStyle=rgba(255,220,255,${.3+.5*Math.abs(Math.sin(s.a))});
-  ctx.beginPath();
-  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-  ctx.fill();
- });
-}
-
-let active=false;
-let progress=0;
-let flowerParticles=[];
-
-function makeFlower(){
- const cx=w/2,cy=h/2-5;
- for(let i=0;i<1600;i++){
-  let t=Math.random()*Math.PI*2;
-  let petal=Math.floor(Math.random()*8);
-  let angle=t+petal*Math.PI/4;
-  let r=45+Math.random()*35;
-  let x=cx+Math.cos(angle)*r*Math.sin(t*2);
-  let y=cy+Math.sin(angle)*r*Math.sin(t*2);
-  flowerParticles.push({
-   x:cx+(Math.random()-.5)*30,
-   y:cy+(Math.random()-.5)*30,
-   tx:x,ty:y,
-   size:Math.random()*2+0.5,
-   delay:Math.random()*100,
-   color:Math.random()>.5?"#ff72bb":"#ffb5dc"
-  });
+// Barglar
+ for(let side of [-1,1]){
+  for(let i=0;i<180;i++){
+   let t=Math.random();
+   let x=cx+side*(10+38*Math.sin(t*Math.PI))*scale;
+   let y=cy+(80+t*65)*scale;
+   addParticle(x,y,"#43b968",Math.random()*2+1);
+  }
  }
 }
 
-function drawFlower(){
- const cx=w/2,cy=h/2-5;
- progress=Math.min(1,progress+.008);
-
- flowerParticles.forEach(p=>{
-  let v=Math.max(0,Math.min(1,(progress*120-p.delay)/20));
-  let x=p.x+(p.tx-p.x)*v;
-  let y=p.y+(p.ty-p.y)*v;
-  ctx.shadowBlur=12;
-  ctx.shadowColor=p.color;
-  ctx.fillStyle=p.color;
-  ctx.beginPath();
-  ctx.arc(x,y,p.size,0,Math.PI*2);
-  ctx.fill();
- });
- ctx.shadowBlur=0;
-
- if(progress>.65){
-  let stem=Math.min(1,(progress-.65)*3);
-  ctx.strokeStyle="#42bd80";
-  ctx.lineWidth=3;
-  ctx.shadowBlur=12;
-  ctx.shadowColor="#35d78b";
-  ctx.beginPath();
-  ctx.moveTo(cx,cy+30);
-  ctx.lineTo(cx,cy+150*stem);
-  ctx.stroke();
-
-  ctx.fillStyle="#39d58b";
-  ctx.beginPath();
-  ctx.ellipse(cx-20,cy+100,20,8,-.6,0,Math.PI*2);
-  ctx.ellipse(cx+20,cy+130,20,8,.6,0,Math.PI*2);
-  ctx.fill();
-  ctx.shadowBlur=0;
- }
-}
-
-function animate(){
- requestAnimationFrame(animate);
- background();
- if(active)drawFlower();
-}
-animate();
-
-function openFlower(){
- document.getElementById("start").style.display="none";
- document.getElementById("flower").style.display="block";
+function start(){
+ if(active)return;
  active=true;
- makeFlower();
+ startTime=performance.now();
+ document.getElementById("intro").style.display="none";
+ document.getElementById("name").style.opacity=1;
+ createRose();
 }
+
+function animate(now){
+ ctx.clearRect(0,0,w,h);
+
+ if(active){
+  let elapsed=(now-startTime)/1000;
+  let progress=Math.min(1,Math.max(0,(elapsed-1.5)/3.5));
+  let smooth=progress*progress*(3-2*progress);
+
+  for(let p of particles){
+   // Dastlab girdob, keyin atirgul shakli
+   let a=p.angle+elapsed*p.speed;
+   let orbit=p.radius*(1-smooth);
+   let swirlX=w/2+Math.cos(a)*orbit;
+   let swirlY=h*.47+Math.sin(a)*orbit*.48;
+
+   let x=swirlX*(1-smooth)+p.tx*smooth;
+   let y=swirlY*(1-smooth)+p.ty*smooth;
+
+   // Atirgulning mayin tebranishi
+   x+=Math.sin(elapsed*1.5+p.ty*.018)*2.2*smooth;
+
+   p.x+=(x-p.x)*.065;
+   p.y+=(y-p.y)*.065;
+
+   ctx.globalAlpha=.8+Math.sin(elapsed*3+p.angle)*.2;
+   ctx.fillStyle=p.color;
+   ctx.shadowBlur=10;
+   ctx.shadowColor=p.color;
+   ctx.beginPath();
+   ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+ ctx.globalAlpha=1;
+ ctx.shadowBlur=0;
+ requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 </script>
 </body>
 </html>
